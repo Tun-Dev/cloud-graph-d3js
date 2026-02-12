@@ -1,16 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import * as d3 from 'd3';
-import { useEffect, useRef, useState } from 'react';
-import clsx from 'clsx';
-import tw from 'twin.macro';
-import { uniqueId } from 'lodash';
+import * as d3 from "d3";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
+import tw from "twin.macro";
+import { uniqueId } from "lodash";
 
-import Button from '~/shared/components/Buttons';
-import ZoomInIcon from '~/shared/assets/icons/zoomin.svg';
-import ZoomOutIcon from '~/shared/assets/icons/zoomout.svg';
-import EC2Icon from '~/shared/assets/icons/ec2.png';
-import EKSIcon from '~/shared/assets/icons/eks.png';
-import EBSIcon from '~/shared/assets/icons/ebs.png';
+import Button from "~/shared/components/Buttons";
+import ZoomInIcon from "~/shared/assets/icons/zoomin.svg";
+import ZoomOutIcon from "~/shared/assets/icons/zoomout.svg";
+import EC2Icon from "~/shared/assets/icons/ec2.png";
+import EKSIcon from "~/shared/assets/icons/eks.png";
+import EBSIcon from "~/shared/assets/icons/ebs.png";
 
 import {
   getRandomElement,
@@ -21,9 +21,9 @@ import {
   setShadow,
   resetShadow,
   drawCircle,
-} from '../common/helpers';
+} from "../common/helpers";
 
-import SidePanel from './SidePanel/SidePanel';
+import SidePanel from "./SidePanel/SidePanel";
 
 interface EbsData {
   id?: string;
@@ -55,11 +55,11 @@ const DRILL_RADIUS = 120;
 const MAX_NODE_RADIUS = 80; // Desired maximum radius of a child node
 
 const sizes = [20];
-const names = ['EC2', 'EKS'];
+const names = ["EC2", "EKS"];
 
 export default function CirclePackingChart() {
   const [data, setData] = useState<Datum>({
-    name: 'root',
+    name: "root",
     children: [],
   });
   const [items, setItems] = useState(0);
@@ -68,16 +68,22 @@ export default function CirclePackingChart() {
   const itemsRef = useRef<HTMLInputElement>(null);
   const groupsRef = useRef<HTMLInputElement>(null);
   const singleRef = useRef<HTMLInputElement>(null);
-  const clickedNodeParentRef = useRef<d3.HierarchyCircularNode<Datum> | null>(null);
-  const clickedChildNodeRef = useRef<d3.HierarchyCircularNode<Datum> | null>(null);
-  const clickedEBSNodeRef = useRef<d3.HierarchyCircularNode<EbsData> | null>(null);
+  const clickedNodeParentRef = useRef<d3.HierarchyCircularNode<Datum> | null>(
+    null,
+  );
+  const clickedChildNodeRef = useRef<d3.HierarchyCircularNode<Datum> | null>(
+    null,
+  );
+  const clickedEBSNodeRef = useRef<d3.HierarchyCircularNode<EbsData> | null>(
+    null,
+  );
   const zoomRef = useRef<any>(d3.zoomIdentity); // to store the current zoom state
 
-  const [getID, setGetID] = useState<string>('');
+  const [getID, setGetID] = useState<string>("");
 
   useEffect(() => {
-    const chartElement = document.getElementById('chart');
-    const detailsElement = document.getElementById('details');
+    const chartElement = document.getElementById("chart");
+    const detailsElement = document.getElementById("details");
     if (!chartElement || !detailsElement) {
       return;
     }
@@ -91,8 +97,8 @@ export default function CirclePackingChart() {
         ]);
 
         // Remove any existing canvas to avoid duplicates
-        d3.select(chartElement).selectAll('canvas').remove();
-        d3.select(detailsElement).selectAll('canvas').remove();
+        d3.select(chartElement).selectAll("canvas").remove();
+        d3.select(detailsElement).selectAll("canvas").remove();
         const width = chartElement.offsetWidth;
         const height = chartElement.offsetHeight;
 
@@ -123,10 +129,10 @@ export default function CirclePackingChart() {
           zoomRef,
           getID,
           detailsWidth,
-          detailsHeight
+          detailsHeight,
         );
       } catch (error) {
-        console.error('Error loading images:', error);
+        console.error("Error loading images:", error);
       }
     };
     loadIconsAndDraw();
@@ -149,8 +155,8 @@ export default function CirclePackingChart() {
         const usedVolume = generateRandomNumber(1, totalVolume);
         const ebsVolume = generateRandomNumber(1, 12);
         return {
-          id: uniqueId('node_child_'),
-          name: 'datafy-amd64-builder',
+          id: uniqueId("node_child_"),
+          name: "datafy-amd64-builder",
           value: totalVolume,
           type: getRandomElement(names),
           ebsVolume: ebsVolume,
@@ -161,8 +167,8 @@ export default function CirclePackingChart() {
               const usedVolume = generateRandomNumber(1, totalVolume);
               const percentage = calculatePercentage(usedVolume, totalVolume);
               return {
-                id: uniqueId('ebs_volume_'),
-                name: 'vol-6252gsjsyst.',
+                id: uniqueId("ebs_volume_"),
+                name: "vol-6252gsjsyst.",
                 usedVolume: usedVolume,
                 totalVolume: totalVolume,
                 percentage: percentage,
@@ -176,7 +182,7 @@ export default function CirclePackingChart() {
     addData(newGroups);
     setSingleData(0);
     if (singleRef.current) {
-      singleRef.current.value = '';
+      singleRef.current.value = "";
     }
   };
 
@@ -186,8 +192,8 @@ export default function CirclePackingChart() {
       .map(() => {
         const type = getRandomElement(names);
         return {
-          id: uniqueId('node_parent_'),
-          name: 'datafy-api-gateway',
+          id: uniqueId("node_parent_"),
+          name: "datafy-api-gateway",
           groupType: type,
           children: Array(items)
             .fill(null)
@@ -196,8 +202,8 @@ export default function CirclePackingChart() {
               const usedVolume = generateRandomNumber(1, totalVolume);
               const ebsVolume = generateRandomNumber(1, 12);
               return {
-                id: uniqueId('node_child_'),
-                name: 'datafy-amd64-builder',
+                id: uniqueId("node_child_"),
+                name: "datafy-amd64-builder",
                 value: totalVolume,
                 type: type,
                 ebsVolume: ebsVolume,
@@ -206,10 +212,13 @@ export default function CirclePackingChart() {
                   .map(() => {
                     const totalVolume = 100;
                     const usedVolume = generateRandomNumber(1, totalVolume);
-                    const percentage = calculatePercentage(usedVolume, totalVolume);
+                    const percentage = calculatePercentage(
+                      usedVolume,
+                      totalVolume,
+                    );
                     return {
-                      id: uniqueId('ebs_volume_'),
-                      name: 'vol-6252gsjsyst.',
+                      id: uniqueId("ebs_volume_"),
+                      name: "vol-6252gsjsyst.",
                       usedVolume: usedVolume,
                       totalVolume: totalVolume,
                       percentage: percentage,
@@ -226,10 +235,10 @@ export default function CirclePackingChart() {
     setGroups(0);
     setItems(0);
     if (groupsRef.current) {
-      groupsRef.current.value = '';
+      groupsRef.current.value = "";
     }
     if (itemsRef.current) {
-      itemsRef.current.value = '';
+      itemsRef.current.value = "";
     }
   };
 
@@ -238,28 +247,31 @@ export default function CirclePackingChart() {
     setItems(0);
     setSingleData(0);
     setData({
-      name: 'root',
+      name: "root",
       children: [],
     });
     if (itemsRef.current) {
-      (itemsRef.current as HTMLInputElement).value = '';
+      (itemsRef.current as HTMLInputElement).value = "";
     }
   };
 
   return (
-    <div className="w-full flex h-[calc(100vh-88px)] relative bg-background overflow-hidden">
+    <div className="w-full flex h-[calc(100vh-0px)] relative bg-background overflow-hidden">
       <div className=" flex relative flex-1">
         <Button
           onClick={() => {
             backToCanvas();
-            setGetID('');
+            setGetID("");
           }}
           id="backBtn"
           className="hidden absolute top-[-55px] left-[30px] z-30 h-fit"
         >
           Back
         </Button>
-        <div id="chart" className="absolute top-0 left-0 z-10 w-full h-full flex-1"></div>
+        <div
+          id="chart"
+          className="absolute top-0 left-0 z-10 w-full h-full flex-1"
+        ></div>
         <div
           id="details"
           className="absolute top-0 left-0 z-[1] w-full h-full flex-1 bg-background"
@@ -326,48 +338,68 @@ function createCircularPacking(
   root: d3.HierarchyCircularNode<Datum>,
   width: number,
   height: number,
-  icons: { EC2: HTMLImageElement; EKS: HTMLImageElement; EBS: HTMLImageElement },
+  icons: {
+    EC2: HTMLImageElement;
+    EKS: HTMLImageElement;
+    EBS: HTMLImageElement;
+  },
   clickedNodeParentRef: d3.HierarchyCircularNode<Datum> | null,
   clickedChildNodeRef: d3.HierarchyCircularNode<Datum> | null,
   clickedEBSNodeRef: d3.HierarchyCircularNode<EbsData> | null,
   zoomRef: any, // pass the current zoom state
   getID: (data: any) => void,
   detailsWidth: number,
-  detailsHeight: number
+  detailsHeight: number,
 ) {
   const canvas = d3
-    .select('#chart')
-    .append('canvas')
-    .attr('id', 'canvas')
-    .attr('width', width)
-    .attr('height', height);
+    .select("#chart")
+    .append("canvas")
+    .attr("id", "canvas")
+    .attr("width", width)
+    .attr("height", height);
 
   const drillDown = d3
-    .select('#details')
-    .append('canvas')
-    .attr('id', 'test')
-    .attr('width', detailsWidth)
-    .attr('height', detailsHeight);
+    .select("#details")
+    .append("canvas")
+    .attr("id", "test")
+    .attr("width", detailsWidth)
+    .attr("height", detailsHeight);
 
-  const context = canvas.node()?.getContext('2d');
-  const drillDownContext = drillDown.node()?.getContext('2d');
+  const context = canvas.node()?.getContext("2d");
+  const drillDownContext = drillDown.node()?.getContext("2d");
 
   const childrenNodes = root.descendants().filter((d: any) => !d.children);
   const parentNodes = root.descendants().filter((d: any) => d.children);
 
   const MAX_ZOOM_LEVEL = calculateMaxZoomLevel(childrenNodes, width, height);
-  const zoomThreshold = calculateDynamicThreshold(MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
-  console.log('threshold', zoomThreshold);
+  const zoomThreshold = calculateDynamicThreshold(
+    MIN_ZOOM_LEVEL,
+    MAX_ZOOM_LEVEL,
+  );
+  console.log("threshold", zoomThreshold);
 
   function draw(
     transform: any,
     hoveredNodeChild: d3.HierarchyCircularNode<Datum> | null = null,
-    hoveredNodeParent: d3.HierarchyCircularNode<Datum> | null = null
+    hoveredNodeParent: d3.HierarchyCircularNode<Datum> | null = null,
   ) {
     context?.save();
     context?.clearRect(0, 0, width, height);
-    createParentNodes(transform, parentNodes, context, hoveredNodeParent, clickedNodeParentRef);
-    createChildrenNodes(transform, childrenNodes, context, hoveredNodeChild, icons, zoomThreshold);
+    createParentNodes(
+      transform,
+      parentNodes,
+      context,
+      hoveredNodeParent,
+      clickedNodeParentRef,
+    );
+    createChildrenNodes(
+      transform,
+      childrenNodes,
+      context,
+      hoveredNodeChild,
+      icons,
+      zoomThreshold,
+    );
     context?.restore();
   }
 
@@ -379,7 +411,7 @@ function createCircularPacking(
     clickedChildNode: d3.HierarchyCircularNode<Datum> | null = null,
     hoveredNodeChild: d3.HierarchyCircularNode<Datum> | null = null,
     hoveredEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
-    clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null
+    clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
   ) {
     // .translate(-clickedChildNode.x, -clickedChildNode.y);
     drillDownContext?.save();
@@ -391,7 +423,7 @@ function createCircularPacking(
       icons,
       hoveredNodeChild,
       hoveredEBSNode,
-      clickedEBSNode
+      clickedEBSNode,
     );
     drillDownContext?.restore();
   }
@@ -404,7 +436,7 @@ function createCircularPacking(
       [0, 0], // Minimum translation (top-left corner)
       [width, height], // Maximum translation (bottom-right corner)
     ])
-    .on('zoom', (e: any) => {
+    .on("zoom", (e: any) => {
       const transform = e.transform;
       zoomRef.current = transform; // update the zoom state/
       context?.save();
@@ -412,18 +444,18 @@ function createCircularPacking(
       context?.restore();
     });
 
-  d3.select('#increaseBtn').on('click', () => {
+  d3.select("#increaseBtn").on("click", () => {
     canvas.transition().call(zoom_function.scaleBy as any, 1.2);
   });
-  d3.select('#decreaseBtn').on('click', () => {
+  d3.select("#decreaseBtn").on("click", () => {
     canvas.transition().call(zoom_function.scaleBy as any, 0.7);
   });
 
-  canvas.call(zoom_function as any).on('wheel.zoom');
+  canvas.call(zoom_function as any).on("wheel.zoom");
 
   // MOUSEMOVE EVENT
 
-  canvas.on('mousemove', (event: any) => {
+  canvas.on("mousemove", (event: any) => {
     if (clickedChildNodeRef) {
       return;
     }
@@ -460,17 +492,21 @@ function createCircularPacking(
     draw(zoomRef.current, hoveredNodeChild, hoveredNodeParent);
 
     canvas.style(
-      'cursor',
-      hoveredNodeChild || hoveredNodeParent || hoveredEBSNode ? 'pointer' : 'default'
+      "cursor",
+      hoveredNodeChild || hoveredNodeParent || hoveredEBSNode
+        ? "pointer"
+        : "default",
     );
   });
 
-  drillDown.on('mousemove', (event: any) => {
+  drillDown.on("mousemove", (event: any) => {
     // console.log('works');
     const [mouseX, mouseY] = d3.pointer(event);
     let hoveredChildNode: d3.HierarchyCircularNode<Datum> | null = null;
     let hoveredEBSNode: d3.HierarchyCircularNode<EbsData> | null = null;
-    const drillDownChildNodes = clickedChildNodeRef ? [clickedChildNodeRef] : [];
+    const drillDownChildNodes = clickedChildNodeRef
+      ? [clickedChildNodeRef]
+      : [];
     const x = drillDownTransform.x;
     const y = drillDownTransform.y;
     let bigR: number;
@@ -506,13 +542,21 @@ function createCircularPacking(
       });
     }
 
-    drawDrillDown(clickedChildNodeRef, hoveredChildNode, hoveredEBSNode, clickedEBSNodeRef);
+    drawDrillDown(
+      clickedChildNodeRef,
+      hoveredChildNode,
+      hoveredEBSNode,
+      clickedEBSNodeRef,
+    );
 
-    drillDown.style('cursor', hoveredChildNode || hoveredEBSNode ? 'pointer' : 'default');
+    drillDown.style(
+      "cursor",
+      hoveredChildNode || hoveredEBSNode ? "pointer" : "default",
+    );
   });
 
   // CLICK EVENT
-  canvas.on('click', (event: any) => {
+  canvas.on("click", (event: any) => {
     const [mouseX, mouseY] = d3.pointer(event);
     const transform = d3.zoomTransform(canvas.node() as any);
     let clickedNodeParent: d3.HierarchyCircularNode<Datum> | null = null;
@@ -557,15 +601,15 @@ function createCircularPacking(
       getID(clickedNodeParent.data.id);
     } else {
       clickedNodeParentRef = null;
-      getID('');
+      getID("");
     }
 
     if (clickedChildNode) {
       clickedChildNodeRef = clickedChildNode;
       getID(clickedChildNode?.data.id);
-      d3.select('#details').style('z-index', 20);
-      d3.select('#backBtn').style('top', '30px');
-      d3.select('#inputGroup').style('z-index', -100);
+      d3.select("#details").style("z-index", 20);
+      d3.select("#backBtn").style("top", "30px");
+      d3.select("#inputGroup").style("z-index", -100);
     } else {
       clickedChildNodeRef = null;
     }
@@ -575,11 +619,13 @@ function createCircularPacking(
   });
 
   // DRILLDOWN CLICK EVENT
-  drillDown.on('click', (event: any) => {
+  drillDown.on("click", (event: any) => {
     // console.log('works');
     const [mouseX, mouseY] = d3.pointer(event);
     let clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null;
-    const drillDownChildNodes = clickedChildNodeRef ? [clickedChildNodeRef] : [];
+    const drillDownChildNodes = clickedChildNodeRef
+      ? [clickedChildNodeRef]
+      : [];
     const x = drillDownTransform.x;
     const y = drillDownTransform.y;
     let bigR: number;
@@ -626,16 +672,16 @@ function createCircularPacking(
 }
 
 function backToCanvas() {
-  d3.select('#details').style('z-index', 1);
-  d3.select('#backBtn').style('top', '-55px');
-  d3.select('#inputGroup').style('z-index', 50);
-  clearCanvasById('test');
+  d3.select("#details").style("z-index", 1);
+  d3.select("#backBtn").style("top", "-55px");
+  d3.select("#inputGroup").style("z-index", 50);
+  clearCanvasById("test");
 }
 
 function clearCanvasById(canvasId: string) {
   const canvas = d3.select(`#${canvasId}`).node() as HTMLCanvasElement;
   if (canvas && canvas.getContext) {
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext("2d");
     context?.clearRect(0, 0, canvas.width, canvas.height);
   }
 }
@@ -645,8 +691,12 @@ function createChildrenNodes(
   nodes: d3.HierarchyCircularNode<Datum>[],
   context: CanvasRenderingContext2D | null | undefined,
   hoveredNodeChild: d3.HierarchyCircularNode<Datum> | null,
-  icons: { EC2: HTMLImageElement; EKS: HTMLImageElement; EBS: HTMLImageElement },
-  zoomThreshold: number
+  icons: {
+    EC2: HTMLImageElement;
+    EKS: HTMLImageElement;
+    EBS: HTMLImageElement;
+  },
+  zoomThreshold: number,
 ) {
   if (context) {
     nodes.forEach((node) => {
@@ -659,13 +709,15 @@ function createChildrenNodes(
       // Set the shadow properties
       const shadowColor =
         hoveredNodeChild && node.data.id === hoveredNodeChild.data.id
-          ? 'rgba(0, 122, 255, 0.4)'
-          : 'rgba(0, 0, 0, 0.1)';
+          ? "rgba(0, 122, 255, 0.4)"
+          : "rgba(0, 0, 0, 0.1)";
       setShadow(context, shadowColor, 26, 0, 0);
 
       // for children circles
       const fillStyle =
-        transform.k > zoomThreshold ? 'rgba(255, 255, 255, 1)' : 'rgba(66, 84, 251, 0)';
+        transform.k > zoomThreshold
+          ? "rgba(255, 255, 255, 1)"
+          : "rgba(66, 84, 251, 0)";
       drawCircle(context, x, y, r, fillStyle, opacity);
 
       // Reset the shadow properties after drawing
@@ -675,8 +727,19 @@ function createChildrenNodes(
         ? largeNodeTexts(context, x, y, r, node, transform, icons)
         : defaultTexts(context, x, y, r, node, transform, icons);
 
-      transform.k > zoomThreshold ? createGradientArc(context, x, y, r, node) : null;
-      createEBSVolumeTag(context, x, y, r, node, transform, opacity, zoomThreshold);
+      transform.k > zoomThreshold
+        ? createGradientArc(context, x, y, r, node)
+        : null;
+      createEBSVolumeTag(
+        context,
+        x,
+        y,
+        r,
+        node,
+        transform,
+        opacity,
+        zoomThreshold,
+      );
     });
   }
 }
@@ -685,10 +748,14 @@ function createDrillDownNodes(
   node: d3.HierarchyCircularNode<Datum> | null,
   context: CanvasRenderingContext2D | null | undefined,
   transform: d3.ZoomTransform,
-  icons: { EC2: HTMLImageElement; EKS: HTMLImageElement; EBS: HTMLImageElement },
+  icons: {
+    EC2: HTMLImageElement;
+    EKS: HTMLImageElement;
+    EBS: HTMLImageElement;
+  },
   hoveredNodeChild: d3.HierarchyCircularNode<Datum> | null = null,
   hoveredEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
-  clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null
+  clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
 ) {
   // console.log(clickedEBSNode);
   if (node && context) {
@@ -702,17 +769,17 @@ function createDrillDownNodes(
       icons.EBS,
       hoveredEBSNode,
       clickedEBSNode,
-      'drill'
+      "drill",
     );
     const shadowColor =
       hoveredNodeChild && node.data.id === hoveredNodeChild.data.id
-        ? 'rgba(0, 122, 255, 0.4)'
-        : 'rgba(0, 0, 0, 0.1)';
+        ? "rgba(0, 122, 255, 0.4)"
+        : "rgba(0, 0, 0, 0.1)";
     setShadow(context, shadowColor, 26, 0, 0);
-    const fillStyle = 'rgba(255, 255, 255, 1)';
+    const fillStyle = "rgba(255, 255, 255, 1)";
     drawCircle(context, x, y, r, fillStyle, 1);
     resetShadow(context);
-    largeNodeTexts(context, x, y, r, node, transform, icons, 'drill');
+    largeNodeTexts(context, x, y, r, node, transform, icons, "drill");
     createGradientArc(context, x, y, r, node);
   }
 }
@@ -722,27 +789,31 @@ function createParentNodes(
   nodes: d3.HierarchyCircularNode<Datum>[],
   context: CanvasRenderingContext2D | null | undefined,
   hoveredNodeParent: d3.HierarchyCircularNode<Datum> | null = null,
-  clickedNodeParentRef: d3.HierarchyCircularNode<Datum> | null
+  clickedNodeParentRef: d3.HierarchyCircularNode<Datum> | null,
 ) {
   nodes.slice(1).forEach((node) => {
     const x = transform.applyX(node.x);
     const y = transform.applyY(node.y);
     const r = transform.k * node.r;
 
-    const hoverCheck = hoveredNodeParent && node.data.id === hoveredNodeParent?.data.id;
-    const clickCheck = clickedNodeParentRef && node.data.id === clickedNodeParentRef.data.id;
+    const hoverCheck =
+      hoveredNodeParent && node.data.id === hoveredNodeParent?.data.id;
+    const clickCheck =
+      clickedNodeParentRef && node.data.id === clickedNodeParentRef.data.id;
 
     const topMargin = 7 * transform.k;
     if (context) {
       const shadowColor = clickCheck
-        ? 'rgba(0, 122, 255, 0.4)'
+        ? "rgba(0, 122, 255, 0.4)"
         : hoverCheck
-          ? 'rgba(0, 122, 255, 0.2)'
-          : 'rgba(0, 0, 0, 0.0)';
+          ? "rgba(0, 122, 255, 0.2)"
+          : "rgba(0, 0, 0, 0.0)";
       setShadow(context, shadowColor, 38, 0, 0);
 
       const fillStyle =
-        hoverCheck || clickCheck ? 'rgba(255, 255, 255, 1)' : 'rgba(240, 244, 255, 1)';
+        hoverCheck || clickCheck
+          ? "rgba(255, 255, 255, 1)"
+          : "rgba(240, 244, 255, 1)";
       drawCircle(context, x, y, r, fillStyle);
 
       // Reset the shadow properties after drawing
@@ -751,27 +822,30 @@ function createParentNodes(
       // for box
       const fontSize = r * 0.06;
       context.font = `${fontSize}px Inter`;
-      const textWidth = context.measureText(node.data?.name ?? '').width;
+      const textWidth = context.measureText(node.data?.name ?? "").width;
       const boxWidth = textWidth + fontSize * 1; // Add padding
       const boxHeight = fontSize * 2.2; // Adjust as needed
 
       context.fillStyle =
-        hoverCheck || clickCheck ? 'rgba(0, 122, 255, 1)' : 'rgba(220, 229, 243, 1)';
+        hoverCheck || clickCheck
+          ? "rgba(0, 122, 255, 1)"
+          : "rgba(220, 229, 243, 1)";
       context.beginPath();
       context.roundRect(
         x - boxWidth / 2,
         y + r + topMargin - boxHeight / 2,
         boxWidth,
         boxHeight,
-        r * 0.02
+        r * 0.02,
       );
       context.fill();
 
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillStyle = hoverCheck || clickCheck ? 'white' : 'rgba(92, 99, 128, 1)';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle =
+        hoverCheck || clickCheck ? "white" : "rgba(92, 99, 128, 1)";
       context.font = `bold ${r * 0.05}px Inter`;
-      context.fillText(node.data?.name ?? '', x, y + r + topMargin);
+      context.fillText(node.data?.name ?? "", x, y + r + topMargin);
     }
   });
 }
@@ -781,7 +855,7 @@ function createGradientArc(
   x: number,
   y: number,
   r: number,
-  node: any
+  node: any,
 ) {
   const utilization = node?.data?.utilized ?? 0;
   const startAngle = -Math.PI / 2;
@@ -790,22 +864,22 @@ function createGradientArc(
   // Create a EC2 gradient
   const gradientEC2 = context.createLinearGradient(x - r, y - r, x + r, y + r);
   // Add color stops
-  gradientEC2.addColorStop(0, 'rgba(199, 255, 150, 0.7)');
-  gradientEC2.addColorStop(0.12, 'rgba(115, 238, 186, 0.7)');
-  gradientEC2.addColorStop(0.29, 'rgba(74, 218, 114, 0.7)');
-  gradientEC2.addColorStop(0.44, 'rgba(44, 203, 117, 0.7)');
-  gradientEC2.addColorStop(0.83, 'rgba(22, 214, 122, 0.7)');
-  gradientEC2.addColorStop(0.94, 'rgba(47, 250, 177, 0.7)');
-  gradientEC2.addColorStop(0.99, 'rgba(47, 250, 177, 0.7)');
+  gradientEC2.addColorStop(0, "rgba(199, 255, 150, 0.7)");
+  gradientEC2.addColorStop(0.12, "rgba(115, 238, 186, 0.7)");
+  gradientEC2.addColorStop(0.29, "rgba(74, 218, 114, 0.7)");
+  gradientEC2.addColorStop(0.44, "rgba(44, 203, 117, 0.7)");
+  gradientEC2.addColorStop(0.83, "rgba(22, 214, 122, 0.7)");
+  gradientEC2.addColorStop(0.94, "rgba(47, 250, 177, 0.7)");
+  gradientEC2.addColorStop(0.99, "rgba(47, 250, 177, 0.7)");
 
   // Create a EKS gradient
   const gradientEKS = context.createLinearGradient(x - r, y - r, x + r, y + r);
-  gradientEKS.addColorStop(0, 'rgba(240, 159, 71, 0.7)');
-  gradientEKS.addColorStop(1, 'rgba(240, 159, 71, 0.7)');
+  gradientEKS.addColorStop(0, "rgba(240, 159, 71, 0.7)");
+  gradientEKS.addColorStop(1, "rgba(240, 159, 71, 0.7)");
 
   const gradientEBS = context.createLinearGradient(x + r, y, x - r, y);
-  gradientEBS.addColorStop(0, 'rgba(33, 81, 245, 0.7)');
-  gradientEBS.addColorStop(1, 'rgba(202,211,245,1)');
+  gradientEBS.addColorStop(0, "rgba(33, 81, 245, 0.7)");
+  gradientEBS.addColorStop(1, "rgba(202,211,245,1)");
 
   //  For the EBS Volume function call, there no data needed like above
   if (!node.data) {
@@ -815,7 +889,7 @@ function createGradientArc(
     context.arc(x, y, r * 0.9, startAngle, endAngle);
     context.lineWidth = r * 0.08;
     context.strokeStyle = gradientEBS; // Color for utilization arc
-    context.lineCap = 'round';
+    context.lineCap = "round";
     context.stroke();
     context.closePath();
   } else {
@@ -823,8 +897,9 @@ function createGradientArc(
     context.beginPath();
     context.arc(x, y, r * 0.9, startAngle, endAngle);
     context.lineWidth = r * 0.08;
-    context.strokeStyle = node?.data?.type === 'EC2' ? gradientEC2 : gradientEKS; // Color for utilization arc
-    context.lineCap = 'round';
+    context.strokeStyle =
+      node?.data?.type === "EC2" ? gradientEC2 : gradientEKS; // Color for utilization arc
+    context.lineCap = "round";
     context.stroke();
     context.closePath();
   }
@@ -838,7 +913,7 @@ function createEBSVolumeTag(
   node: any,
   transform: d3.ZoomTransform,
   opacity: number,
-  zoomThreshold: number
+  zoomThreshold: number,
 ) {
   // for children ebs volume circle
   const fillStyle = `rgba(0, 122, 255, ${transform.k > zoomThreshold ? 1 : 0})`;
@@ -852,7 +927,7 @@ function createEBSVolumeTag(
     fillStyle,
     opacity,
     lineWidth,
-    strokeStyle
+    strokeStyle,
   );
 
   // for children ebs volume
@@ -870,54 +945,67 @@ function largeNodeTexts(
   node: any,
   transform: d3.ZoomTransform,
   icons: { EC2: HTMLImageElement; EKS: HTMLImageElement },
-  type?: string
+  type?: string,
 ) {
   const iconSize = r * 0.4; // Set the desired icon size
 
   // Draw the icon at the center of the circle
-  const icon = node.data?.type === 'EC2' ? icons.EC2 : icons.EKS;
-  context.drawImage(icon, x - iconSize / 2, y - iconSize / 2 - r * 0.5, iconSize, iconSize);
+  const icon = node.data?.type === "EC2" ? icons.EC2 : icons.EKS;
+  context.drawImage(
+    icon,
+    x - iconSize / 2,
+    y - iconSize / 2 - r * 0.5,
+    iconSize,
+    iconSize,
+  );
 
   const fontSize = r * 0.1;
   context.font = `${fontSize}px Inter`;
-  const textWidth = context.measureText(node.data?.type ?? '').width;
+  const textWidth = context.measureText(node.data?.type ?? "").width;
   const boxWidth = textWidth + fontSize * 0.8; // Add padding
   const boxHeight = fontSize * 1.8; // Adjust as needed
   context.fillStyle =
-    node.data.type === 'EC2'
-      ? 'rgba(37, 207,119, 0.3)'
-      : node.data.type === 'EKS'
-        ? 'rgba(255,241,189, 0.5)'
-        : 'none';
+    node.data.type === "EC2"
+      ? "rgba(37, 207,119, 0.3)"
+      : node.data.type === "EKS"
+        ? "rgba(255,241,189, 0.5)"
+        : "none";
   context.beginPath();
-  context.roundRect(x - boxWidth / 2, y + r * -0.25, boxWidth, boxHeight, 1 + r * 0.01);
+  context.roundRect(
+    x - boxWidth / 2,
+    y + r * -0.25,
+    boxWidth,
+    boxHeight,
+    1 + r * 0.01,
+  );
   context.fill();
 
-  context.fillStyle = node.data?.type === 'EC2' ? 'rgba(24, 146,77, 1)' : 'rgba(239,153,70,1)';
+  context.fillStyle =
+    node.data?.type === "EC2" ? "rgba(24, 146,77, 1)" : "rgba(239,153,70,1)";
   context.font = `bold ${fontSize}px Inter`;
-  const twTYpe = context.measureText(node.data?.type ?? '').width;
-  type === 'drill'
-    ? context.fillText(node.data?.type ?? '', x - twTYpe / 2, y + r * -0.12)
-    : context.fillText(node.data?.type ?? '', x, y + r * -0.15);
+  const twTYpe = context.measureText(node.data?.type ?? "").width;
+  type === "drill"
+    ? context.fillText(node.data?.type ?? "", x - twTYpe / 2, y + r * -0.12)
+    : context.fillText(node.data?.type ?? "", x, y + r * -0.15);
 
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillStyle = 'rgb(92,99,128)';
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "rgb(92,99,128)";
   context.font = `bold ${r * 0.11}px Inter`;
-  context.fillText(node.data?.id ?? '', x, y + r * 0.03);
+  context.fillText(node.data?.id ?? "", x, y + r * 0.03);
 
   const volumeTexts = [
     {
       text: `${node.data.usedVolume}`,
       fontSize: r * 0.2,
-      fontWeight: 'bolder',
-      fontFamily: 'Inter',
+      fontWeight: "bolder",
+      fontFamily: "Inter",
     },
     {
       text: `/${node.data?.totalVolume} GiB`,
       fontSize: r * 0.13,
-      fontWeight: 'normal',
-      fontFamily: 'Inter',
+      fontWeight: "normal",
+      fontFamily: "Inter",
     },
   ];
 
@@ -928,24 +1016,26 @@ function largeNodeTexts(
     x,
     y + r * 0.32,
     r * 0.12,
-    true
+    true,
   );
 
   // Grouping the utilized percentage and the utilized circle
   const radius = r * 0.025;
   const checkDigit = Number(node.data.utilized) < 11; // single digit messes up alignment this is to check
   context.font = `${r * 0.1}px Inter`;
-  const utilTextWidth = context.measureText(`${node.data?.utilized}% utilized`).width;
+  const utilTextWidth = context.measureText(
+    `${node.data?.utilized}% utilized`,
+  ).width;
   const padding = r * 0.31;
   const totalWidth = radius + utilTextWidth; // last item is padding
   let currentX = x - totalWidth / 2;
 
   const utilizedColor =
     node.data?.utilized > 50
-      ? 'rgba(31, 199, 120, 1)'
+      ? "rgba(31, 199, 120, 1)"
       : node.data?.utilized > 25
-        ? 'rgba(251, 151, 13, 1)'
-        : 'rgba(250, 22, 73, 1)';
+        ? "rgba(251, 151, 13, 1)"
+        : "rgba(250, 22, 73, 1)";
 
   context.beginPath();
   context.arc(currentX, y + r * 0.6, radius, 0, 2 * Math.PI, false);
@@ -955,7 +1045,7 @@ function largeNodeTexts(
 
   currentX += radius + padding + (checkDigit ? -r * 0.025 : 0);
 
-  context.fillStyle = 'rgba(92, 99, 128, 1)';
+  context.fillStyle = "rgba(92, 99, 128, 1)";
   context.font = `${r * 0.1}px Inter`;
   context.fillText(`${node.data?.utilized}% utilized`, currentX, y + r * 0.6);
 }
@@ -967,41 +1057,54 @@ function defaultTexts(
   r: number,
   node: any,
   transform: d3.ZoomTransform,
-  icons: { EC2: HTMLImageElement; EKS: HTMLImageElement }
+  icons: { EC2: HTMLImageElement; EKS: HTMLImageElement },
 ) {
   const iconSize = r * 0.4; // Set the desired icon size
 
   // Draw the icon at the center of the circle
-  const icon = node.data?.type === 'EC2' ? icons.EC2 : icons.EKS;
-  context.drawImage(icon, x - iconSize / 2, y - iconSize / 2 - r * 0.4, iconSize, iconSize);
+  const icon = node.data?.type === "EC2" ? icons.EC2 : icons.EKS;
+  context.drawImage(
+    icon,
+    x - iconSize / 2,
+    y - iconSize / 2 - r * 0.4,
+    iconSize,
+    iconSize,
+  );
 
   // for children label
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillStyle = 'rgb(92,99,128)';
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "rgb(92,99,128)";
   context.font = `${r * 0.2}px Inter`;
-  context.fillText(node.data?.name ?? '', x, y + r * 0.35);
+  context.fillText(node.data?.name ?? "", x, y + r * 0.35);
 
   // for children type box
   const fontSize = r * 0.2;
   context.font = `${fontSize}px Inter`;
-  const textWidth = context.measureText(node.data?.type ?? '').width;
+  const textWidth = context.measureText(node.data?.type ?? "").width;
   const boxWidth = textWidth + fontSize * 0.5; // Add padding
   const boxHeight = fontSize * 1.5; // Adjust as needed
   context.fillStyle =
-    node.data.type === 'EC2'
-      ? 'rgba(37, 207,119, 0.3)'
-      : node.data.type === 'EKS'
-        ? 'rgba(255,241,189, 0.5)'
-        : 'none';
+    node.data.type === "EC2"
+      ? "rgba(37, 207,119, 0.3)"
+      : node.data.type === "EKS"
+        ? "rgba(255,241,189, 0.5)"
+        : "none";
   context.beginPath();
-  context.roundRect(x - boxWidth / 2, y + r * -0.11, boxWidth, boxHeight, 1 + r * 0.05);
+  context.roundRect(
+    x - boxWidth / 2,
+    y + r * -0.11,
+    boxWidth,
+    boxHeight,
+    1 + r * 0.05,
+  );
   context.fill();
 
   // for children type
-  context.fillStyle = node.data?.type === 'EC2' ? 'rgba(24, 146,77, 1)' : 'rgba(239,153,70,1)';
+  context.fillStyle =
+    node.data?.type === "EC2" ? "rgba(24, 146,77, 1)" : "rgba(239,153,70,1)";
   context.font = `${r * 0.2}px Inter`;
-  context.fillText(node.data?.type ?? '', x, y + r * 0.05);
+  context.fillText(node.data?.type ?? "", x, y + r * 0.05);
 }
 
 function drawConnectedNodes(
@@ -1011,10 +1114,10 @@ function drawConnectedNodes(
   icon: HTMLImageElement,
   hoveredEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
   clickedEBSNode: d3.HierarchyCircularNode<EbsData> | null = null,
-  type?: string
+  type?: string,
 ) {
   // console.log(node, clickedEBSNode);
-  const canvasType = type === 'drill';
+  const canvasType = type === "drill";
   // console.log(canvasType);
   // if (!isClickedNode) return;
   const largeX = canvasType ? transform.x : transform.applyX(node.x);
@@ -1042,14 +1145,16 @@ function drawConnectedNodes(
       gradientStartX,
       gradientStartY,
       gradientEndX,
-      gradientEndY
+      gradientEndY,
     );
     lineGradient.addColorStop(
       0.6,
-      node.data.type === 'EC2' ? 'rgba(201, 242, 221, 1)' : 'rgba(255, 241, 189, 1)'
+      node.data.type === "EC2"
+        ? "rgba(201, 242, 221, 1)"
+        : "rgba(255, 241, 189, 1)",
     );
 
-    lineGradient.addColorStop(1, 'rgba(63, 114, 248, 1)');
+    lineGradient.addColorStop(1, "rgba(63, 114, 248, 1)");
 
     // Draw the connecting line
     context.beginPath();
@@ -1063,14 +1168,14 @@ function drawConnectedNodes(
     const shadowColor =
       (hoveredEBSNode && ebsNode.id === hoveredEBSNode.id) ||
       (clickedEBSNode && ebsNode.id === clickedEBSNode.id)
-        ? 'rgba(0, 122, 255, 0.4)'
-        : 'rgba(0, 0, 0, 0.1)';
+        ? "rgba(0, 122, 255, 0.4)"
+        : "rgba(0, 0, 0, 0.1)";
 
     setShadow(context, shadowColor, 26.5, 0, 0);
 
-    const fillStyle = 'rgba(255, 255, 255, 1)';
+    const fillStyle = "rgba(255, 255, 255, 1)";
     drawCircle(context, smallX, smallY, smallR, fillStyle);
-    context.fillStyle = 'rgba(255, 255, 255, 1)';
+    context.fillStyle = "rgba(255, 255, 255, 1)";
     context.beginPath();
     context.arc(smallX, smallY, smallR, 0, 2 * Math.PI, true);
     context.fill();
@@ -1085,28 +1190,32 @@ function drawConnectedNodes(
       smallX - iconSize / 2,
       smallY - iconSize / 2 - smallR * 0.3,
       iconSize,
-      iconSize
+      iconSize,
     );
 
-    context.fillStyle = 'rgba(92, 99, 128, 1)';
+    context.fillStyle = "rgba(92, 99, 128, 1)";
     context.font = `600 ${smallR * 0.17}px Inter`;
-    const textWidth = context.measureText(ebsNode.id ?? '').width;
+    const textWidth = context.measureText(ebsNode.id ?? "").width;
     canvasType
-      ? context.fillText(ebsNode.id, smallX - textWidth / 2, smallY + smallR * 0.15)
+      ? context.fillText(
+          ebsNode.id,
+          smallX - textWidth / 2,
+          smallY + smallR * 0.15,
+        )
       : context.fillText(ebsNode.id, smallX, smallY + smallR * 0.1);
 
     const volumeTexts = [
       {
         text: `${ebsNode.usedVolume}`,
         fontSize: smallR * 0.16,
-        fontWeight: 'bolder',
-        fontFamily: 'Inter',
+        fontWeight: "bolder",
+        fontFamily: "Inter",
       },
       {
         text: `/${ebsNode.totalVolume} GiB`,
         fontSize: smallR * 0.16,
-        fontWeight: 'normal',
-        fontFamily: 'Inter',
+        fontWeight: "normal",
+        fontFamily: "Inter",
       },
     ];
 
@@ -1119,7 +1228,7 @@ function drawConnectedNodes(
       smallR * 0.01,
       false,
       4.2,
-      'EBS'
+      "EBS",
     );
   });
 }
@@ -1136,7 +1245,7 @@ function ToolbarBtn({
   onClick,
 }: {
   Icon: typeof ZoomInIcon;
-  colorMode?: 'fill' | 'stroke';
+  colorMode?: "fill" | "stroke";
   id: string;
   active?: boolean;
   onClick?: () => void;
@@ -1145,21 +1254,23 @@ function ToolbarBtn({
     <div
       id={id}
       className={clsx(
-        'w-[50%] flex items-center justify-center cursor-pointer group hover:bg-primary-600',
-        active ? 'bg-primary-600' : 'bg-white'
+        "w-[50%] flex items-center justify-center cursor-pointer group hover:bg-primary-600",
+        active ? "bg-primary-600" : "bg-white",
       )}
       onClick={onClick}
     >
       <Icon
         className={clsx(
-          colorMode === 'fill'
+          colorMode === "fill"
             ? active
-              ? 'fill-primary-50'
-              : 'fill-primary-900'
+              ? "fill-primary-50"
+              : "fill-primary-900"
             : active
-              ? 'stroke-primary-50'
-              : 'stroke-primary-900',
-          colorMode === 'fill' ? 'group-hover:fill-primary-50' : 'group-hover:stroke-primary-50'
+              ? "stroke-primary-50"
+              : "stroke-primary-900",
+          colorMode === "fill"
+            ? "group-hover:fill-primary-50"
+            : "group-hover:stroke-primary-50",
         )}
       />
     </div>
@@ -1169,7 +1280,7 @@ function ToolbarBtn({
 function calculateMaxZoomLevel(
   nodes: d3.HierarchyCircularNode<Datum>[],
   width: number,
-  height: number
+  height: number,
 ): number {
   const maxRadiusNode = d3.max(nodes, (d) => d.r) || 1; // Find the node with the maximum radius
   const scaleX = width / 2 / maxRadiusNode; // Calculate the scale factor for the x-axis
